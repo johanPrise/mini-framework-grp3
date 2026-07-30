@@ -37,9 +37,9 @@ export class TodosApi {
         return this.http.post<Todo>('/todos', { body: { ...data, done: false } });
     }
 
-    /** Met à jour une tâche existante (titre et/ou statut). */
+    /** Met à jour partiellement une tâche existante (titre et/ou statut). */
     update(id: string, changes: Partial<Omit<Todo, 'id'>>): Promise<Todo> {
-        return this.http.put<Todo>(`/todos/${id}`, { body: changes });
+        return this.http.patch<Todo>(`/todos/${id}`, { body: changes });
     }
 
     /** Supprime une tâche. */

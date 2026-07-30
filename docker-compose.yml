@@ -6,3 +6,13 @@ services:
     ports:
       - "8080:80"
     restart: unless-stopped
+    depends_on:
+      - mock-api
+
+  mock-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.mock-api
+    ports:
+      - "3001:3001"
+    restart: unless-stopped

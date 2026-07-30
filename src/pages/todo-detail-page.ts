@@ -37,10 +37,10 @@ export class TodoDetailPage extends Component<TodoDetailPageProps> {
     render(): HTMLElement {
         const container = new TagBuilder('section').withClass('page');
 
-        container.withChild(navLink(this.props.router, '/todos', '← Retour à la liste'));
+        container.withChild(navLink(this.props.router, '/todos', '← Retour au dossier', 'back-link'));
 
         if (this.props.loading) {
-            container.withChild(new TagBuilder('p').withText('Chargement…').build());
+            container.withChild(new TagBuilder('p').withClass('empty-state').withText('Chargement…').build());
             return container.build();
         }
 
@@ -53,27 +53,37 @@ export class TodoDetailPage extends Component<TodoDetailPageProps> {
 
         const todo = this.props.todo;
 
-        container
-            .withChild(new TagBuilder('h1').withText(todo.title).build())
-            .withChild(
-                new TagBuilder('p')
-                    .withText(todo.done ? '✅ Terminée' : '🕒 En cours')
-                    .build(),
-            )
-            .withChild(
-                new TagBuilder('button')
-                    .withClass('btn-primary')
-                    .withText(todo.done ? 'Marquer à faire' : 'Marquer terminée')
-                    .withEvent('click', () => void this.handleToggle(todo))
-                    .build(),
-            )
-            .withChild(
-                new TagBuilder('button')
-                    .withClass('btn-danger')
-                    .withText('Supprimer')
-                    .withEvent('click', () => void this.handleDelete())
-                    .build(),
-            );
+        const card = new TagBuilder('article').withClass('detail-card');
+
+card.withChild(new TagBuilder('span').withClass('todo-id').withText(`Réf. ${todo.id}`).build());        card.withChild(new TagBuilder('h1').withText(todo.title).build());
+
+        const statusStamp = new TagBuilder('span').withClass('status-stamp');
+        if (todo.done) {
+            statusStamp.withClass('status-stamp--done');
+        }
+        card.withChild(statusStamp.withText(todo.done ? 'Terminée' : 'En cours').build());
+
+        card.withChild(
+            new TagBuilder('div')
+                .withClass('detail-actions')
+                .withChild(
+                    new TagBuilder('button')
+                        .withClass('btn-stamp')
+                        .withText(todo.done ? 'Marquer à faire' : 'Marquer terminée')
+                        .withEvent('click', () => void this.handleToggle(todo))
+                        .build(),
+                )
+                .withChild(
+                    new TagBuilder('button')
+                        .withClass('btn-ghost')
+                        .withText('Supprimer')
+                        .withEvent('click', () => void this.handleDelete())
+                        .build(),
+                )
+                .build(),
+        );
+
+        container.withChild(card.build());
 
         return container.build();
     }

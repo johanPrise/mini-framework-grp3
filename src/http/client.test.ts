@@ -55,6 +55,22 @@ describe('HttpClient', () => {
         expect(result).toEqual({ updated: true });
     });
 
+    it('patch() effectue une requête PATCH (mise à jour partielle)', async () => {
+        const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ done: true }));
+        vi.stubGlobal('fetch', fetchMock);
+
+        const client = new HttpClient('https://api.test');
+        const result = await client.patch('/items/1', { body: { done: true } });
+
+        expect(fetchMock).toHaveBeenCalledWith(
+            'https://api.test/items/1',
+            expect.objectContaining({ method: 'PATCH' }),
+        );
+        const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+        expect(init.body).toBe(JSON.stringify({ done: true }));
+        expect(result).toEqual({ done: true });
+    });
+
     it('delete() effectue une requête DELETE', async () => {
         const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
         vi.stubGlobal('fetch', fetchMock);

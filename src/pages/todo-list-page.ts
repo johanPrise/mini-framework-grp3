@@ -46,7 +46,9 @@ export class TodoListPage extends Component<TodoListPageProps> {
     render(): HTMLElement {
         const container = new TagBuilder('section').withClass('page');
 
+        container.withChild(new TagBuilder('p').withClass('eyebrow').withText('Dossier de tâches').build());
         container.withChild(new TagBuilder('h1').withText('Mes tâches').build());
+        container.withChild(new TagBuilder('hr').withClass('rule').build());
 
         if (this.props.error) {
             container.withChild(new TagBuilder('p').withClass('alert-error').withText(this.props.error).build());
@@ -55,7 +57,7 @@ export class TodoListPage extends Component<TodoListPageProps> {
         container.withChild(this.renderForm());
 
         if (this.props.loading) {
-            container.withChild(new TagBuilder('p').withText('Chargement…').build());
+            container.withChild(new TagBuilder('p').withClass('empty-state').withText('Chargement…').build());
         } else {
             container.withChild(this.renderList(this.props.todos ?? []));
         }
@@ -78,7 +80,7 @@ export class TodoListPage extends Component<TodoListPageProps> {
             .withClass('todo-form')
             .withChild(input)
             .withChild(errorSpan)
-            .withChild(new TagBuilder('button').withAttr('type', 'submit').withText('Ajouter').build())
+            .withChild(new TagBuilder('button').withClass('btn-stamp').withAttr('type', 'submit').withText('Ajouter').build())
             .withEvent('submit', (event) => {
                 event.preventDefault();
                 const formElement = event.currentTarget as HTMLFormElement;
@@ -109,35 +111,57 @@ export class TodoListPage extends Component<TodoListPageProps> {
         const list = new TagBuilder('ul').withClass('todo-list');
 
         if (todos.length === 0) {
-            return new TagBuilder('p').withText('Aucune tâche pour le moment.').build();
+            return new TagBuilder('p').withClass('empty-state').withText('Aucune tâche pour le moment.').build();
         }
 
-        for (const todo of todos) {
-            const checkbox = TagFactory.create('input', {
+        todos.forEach((todo, index) => {
+            const checkboxInput = TagFactory.create('input', {
                 attributes: { type: 'checkbox' },
                 events: {
                     change: () => void this.handleToggle(todo),
                 },
             }) as HTMLInputElement;
-            checkbox.checked = todo.done;
+            checkboxInput.checked = todo.done;
 
-            const item = new TagBuilder('li')
-                .withClass('todo-item')
-                .withChild(checkbox)
+            const checkMark = new TagBuilder('span')
+                .withClass('todo-check__mark')
+                .withAttr('aria-hidden', 'true')
+                .build();
+
+            const checkLabel = new TagBuilder('label')
+                .withClass('todo-check')
+                .withChild(checkboxInput)
+                .withChild(checkMark)
+                .build();
+
+            const idBadge = new TagBuilder('span')
+                .withClass('todo-id')
+                .withText(`N°${String(index + 1).padStart(2, '0')}`)
+                .build();
+
+            const itemBuilder = new TagBuilder('li').withClass('todo-item');
+            if (todo.done) {
+                itemBuilder.withClass('todo-item--done');
+            }
+
+            const item = itemBuilder
+                .withChild(idBadge)
+                .withChild(checkLabel)
                 .withChild(navLink(this.props.router, `/todos/${todo.id}`, todo.title, 'todo-title'))
                 .withChild(
                     new TagBuilder('button')
-                        .withClass('btn-danger')
-                        .withText('Supprimer')
+                        .withClass('btn-ghost')
+                        .withText('Retirer')
                         .withEvent('click', () => void this.handleDelete(todo.id))
                         .build(),
                 )
                 .build();
 
             list.withChild(item);
-        }
+        });
 
         return list.build();
+
     }
 
     /** Bascule le statut "terminé" d'une tâche. */

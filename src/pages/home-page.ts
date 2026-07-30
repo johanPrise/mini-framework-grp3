@@ -15,15 +15,26 @@ export class HomePage extends Component<HomePageProps> {
     }
 
     render(): HTMLElement {
+        const patterns = ['Builder', 'Factory', 'Singleton', 'Strategy', 'Observer', 'Router'];
+
+        const tagList = new TagBuilder('ul').withClass('pattern-tags');
+        for (const pattern of patterns) {
+            tagList.withChild(new TagBuilder('li').withText(pattern).build());
+        }
+
         return new TagBuilder('section')
             .withClass('page')
-            .withChild(new TagBuilder('h1').withText('Mini-Framework — Gestionnaire de tâches').build())
+            .withChild(new TagBuilder('p').withClass('eyebrow').withText('Mini-framework — projet pédagogique').build())
+            .withChild(new TagBuilder('h1').withText('Gestionnaire de tâches').build())
+            .withChild(new TagBuilder('hr').withClass('rule').build())
             .withChild(
                 new TagBuilder('p')
-                    .withText('Démo CRUD construite avec le mini-framework maison : Builder, Factory, Singleton, Strategy, Observer, composants, router et client HTTP.')
+                    .withClass('lede')
+                    .withText('Une démo CRUD construite à la main, sans framework, pour faire tourner chaque design pattern du cours en conditions réelles.')
                     .build(),
             )
-            .withChild(navLink(this.props.router, '/todos', 'Voir mes tâches →', 'btn-primary'))
+            .withChild(tagList.build())
+            .withChild(navLink(this.props.router, '/todos', 'Ouvrir le dossier de tâches →', 'btn-stamp'))
             .build();
     }
 }

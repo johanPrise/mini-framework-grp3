@@ -70,7 +70,10 @@ export class HttpClient {
     delete<T>(path: string, options?: HttpRequestOptions): Promise<T> {
         return this.request<T>('DELETE', path, options);
     }
-
+    /** Effectue une requête PATCH (mise à jour partielle). */
+    patch<T>(path: string, options?: HttpRequestOptions): Promise<T> {
+        return this.request<T>('PATCH', path, options);
+    }
     /** Effectue une requête HTTP générique avec la méthode donnée. */
     async request<T>(method: HttpMethod, path: string, options: HttpRequestOptions = {}): Promise<T> {
         const controller = new AbortController();
