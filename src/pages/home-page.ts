@@ -1,6 +1,7 @@
 import { Component } from '../core/component';
 import { TagBuilder } from '../core/builder';
-import { Router } from '../core/router';
+import { Router } from '../router/router';
+import { Card } from '../components/card';
 import { navLink } from './nav-link';
 
 interface HomePageProps {
@@ -15,14 +16,7 @@ export class HomePage extends Component<HomePageProps> {
     }
 
     render(): HTMLElement {
-        const patterns = ['Builder', 'Factory', 'Singleton', 'Strategy', 'Observer', 'Router'];
-
-        const tagList = new TagBuilder('ul').withClass('pattern-tags');
-        for (const pattern of patterns) {
-            tagList.withChild(new TagBuilder('li').withText(pattern).build());
-        }
-
-        return new TagBuilder('section')
+        const page = new TagBuilder('section')
             .withClass('page')
             .withChild(new TagBuilder('p').withClass('eyebrow').withText('Mini-framework — projet pédagogique').build())
             .withChild(new TagBuilder('h1').withText('Gestionnaire de tâches').build())
@@ -33,8 +27,29 @@ export class HomePage extends Component<HomePageProps> {
                     .withText('Une démo CRUD construite à la main, sans framework, pour faire tourner chaque design pattern du cours en conditions réelles.')
                     .build(),
             )
-            .withChild(tagList.build())
-            .withChild(navLink(this.props.router, '/todos', 'Ouvrir le dossier de tâches →', 'btn-stamp'))
             .build();
+
+        this.mountSlot(page, [this.renderPatternsCard()]);
+
+        return page;
+    }
+
+    /**
+     * Carte listant les patterns implémentés, construite avec le composant réutilisable
+     * {@link Card} : la page fournit le contenu des slots, la carte fournit la structure.
+     */
+    private renderPatternsCard(): Card {
+        const patterns = ['Builder', 'Factory', 'Singleton', 'Strategy', 'Observer', 'Router'];
+
+        const tagList = new TagBuilder('ul').withClass('pattern-tags');
+        for (const pattern of patterns) {
+            tagList.withChild(new TagBuilder('li').withText(pattern).build());
+        }
+
+        return new Card({
+            title: 'Patterns au travail',
+            children: [tagList.build()],
+            footer: [navLink(this.props.router, '/todos', 'Ouvrir le dossier de tâches →', 'btn-stamp')],
+        });
     }
 }

@@ -48,7 +48,14 @@ export class LocalStorageAdapter implements StorageStrategy {
         if (raw === null) {
             return undefined;
         }
-        return JSON.parse(raw) as T;
+
+        try {
+            return JSON.parse(raw) as T;
+        } catch {
+            // Valeur corrompue (écriture externe, format d'une version précédente) : on la
+            // traite comme absente plutôt que de faire échouer tout le démarrage.
+            return undefined;
+        }
     }
 
     async set<T>(key: string, value: T): Promise<void> {

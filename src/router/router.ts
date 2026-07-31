@@ -1,4 +1,4 @@
-import { Observable } from './observer';
+import { Observable } from '../core/observer';
 
 /** Paramètres extraits d'une route dynamique (ex: '/users/:id' -> { id: '42' }). */
 export type RouteParams = Record<string, string>;

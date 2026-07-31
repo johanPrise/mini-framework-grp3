@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { AppStore } from './app-store';
-import { VolatileStorage, type StorageStrategy } from '../core/strategy';
+import { AppStore } from '../src/store/app-store';
+import { VolatileStorage, type StorageStrategy } from '../src/core/strategy';
 
 describe('AppStore', () => {
     afterEach(() => {

@@ -1,7 +1,6 @@
-// @vitest-environment jsdom
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { IndexedDBStorage, LocalStorageAdapter, VolatileStorage } from './strategy';
+import { IndexedDBStorage, LocalStorageAdapter, VolatileStorage } from '../src/core/strategy';
 
 describe('VolatileStorage', () => {
     it('stocke, lit et supprime une valeur', async () => {
@@ -77,6 +76,13 @@ describe('LocalStorageAdapter', () => {
         expect(await storage.get('a')).toBeUndefined();
         expect(localStorage.getItem('autre-app:b')).toBe('"intact"');
     });
+    it('get() traite une valeur JSON corrompue comme absente', async () => {
+        const storage = new LocalStorageAdapter('app');
+        localStorage.setItem('app:casse', '{ pas du json');
+
+        expect(await storage.get('casse')).toBeUndefined();
+    });
+
 });
 
 describe('IndexedDBStorage', () => {

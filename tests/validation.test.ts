@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import {
     EmailRule,
@@ -6,7 +5,7 @@ import {
     MinLengthRule,
     PatternRule,
     RequiredRule,
-} from './validation';
+} from '../src/forms/validation';
 
 describe('RequiredRule', () => {
     it('rejette une valeur vide ou faite uniquement d\'espaces', () => {

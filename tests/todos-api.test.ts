@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { HttpClient } from './client';
-import { TodosApi } from './todos-api';
+import { HttpClient } from '../src/http/client';
+import { TodosApi } from '../src/http/todos-api';
 
 describe('TodosApi', () => {
     afterEach(() => {

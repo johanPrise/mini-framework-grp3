@@ -1,4 +1,5 @@
 import { HttpClient } from './client';
+import { AppConfig } from '../core/singleton';
 
 /** Représente une tâche du gestionnaire de tâches. */
 export interface Todo {
@@ -17,9 +18,13 @@ export type NewTodo = Pick<Todo, 'title'>;
 export class TodosApi {
     constructor(private readonly http: HttpClient = new HttpClient(TodosApi.defaultBaseUrl())) {}
 
-    /** URL de base par défaut de l'API mock (json-server, cf. `npm run mock-api`). */
+    /**
+     * URL de base de l'API, lue depuis la configuration globale ({@link AppConfig}) pour que
+     * l'adresse ne soit définie qu'à un seul endroit, avec repli sur l'API mock locale
+     * (json-server, cf. `npm run mock-api`).
+     */
     private static defaultBaseUrl(): string {
-        return 'http://localhost:3001';
+        return AppConfig.getInstance().get('apiUrl') ?? 'http://localhost:3001';
     }
 
     /** Récupère la liste complète des tâches. */

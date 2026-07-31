@@ -1,7 +1,8 @@
 import { Component } from '../core/component';
 import { TagBuilder } from '../core/builder';
-import { Router } from '../core/router';
+import { Router } from '../router/router';
 import { TodosApi, type Todo } from '../http/todos-api';
+import { Modal } from '../components/modal';
 import { navLink } from './nav-link';
 
 interface TodoDetailPageProps {
@@ -24,6 +25,7 @@ export class TodoDetailPage extends Component<TodoDetailPageProps> {
         void this.load();
     }
 
+    /** Charge la tâche depuis l'API et rafraîchit la page selon le résultat. */
     private async load(): Promise<void> {
         this.update({ loading: true, error: null });
         try {
@@ -55,7 +57,8 @@ export class TodoDetailPage extends Component<TodoDetailPageProps> {
 
         const card = new TagBuilder('article').withClass('detail-card');
 
-card.withChild(new TagBuilder('span').withClass('todo-id').withText(`Réf. ${todo.id}`).build());        card.withChild(new TagBuilder('h1').withText(todo.title).build());
+        card.withChild(new TagBuilder('span').withClass('todo-id').withText(`Réf. ${todo.id}`).build());
+        card.withChild(new TagBuilder('h1').withText(todo.title).build());
 
         const statusStamp = new TagBuilder('span').withClass('status-stamp');
         if (todo.done) {
@@ -77,7 +80,7 @@ card.withChild(new TagBuilder('span').withClass('todo-id').withText(`Réf. ${tod
                     new TagBuilder('button')
                         .withClass('btn-ghost')
                         .withText('Supprimer')
-                        .withEvent('click', () => void this.handleDelete())
+                        .withEvent('click', () => this.confirmDelete())
                         .build(),
                 )
                 .build(),
@@ -88,11 +91,37 @@ card.withChild(new TagBuilder('span').withClass('todo-id').withText(`Réf. ${tod
         return container.build();
     }
 
+    /** Bascule le statut "terminé" de la tâche puis recharge son détail. */
     private async handleToggle(todo: Todo): Promise<void> {
         await this.props.api.update(todo.id, { done: !todo.done });
         await this.load();
     }
 
+    /**
+     * Ouvre une {@link Modal} de confirmation. La modale ne se ferme pas d'elle-même : elle
+     * remonte l'intention de l'utilisateur, et c'est la page qui décide de la détruire et de
+     * lancer (ou non) la suppression.
+     */
+    private confirmDelete(): void {
+        const modal = new Modal({
+            title: 'Supprimer cette tâche ?',
+            confirmLabel: 'Supprimer',
+            children: [
+                new TagBuilder('p')
+                    .withText('Cette action est définitive : la tâche sera retirée du dossier.')
+                    .build(),
+            ],
+            onCancel: () => modal.destroy(),
+            onConfirm: () => {
+                modal.destroy();
+                void this.handleDelete();
+            },
+        });
+
+        modal.mount(document.body);
+    }
+
+    /** Supprime la tâche puis revient à la liste. */
     private async handleDelete(): Promise<void> {
         await this.props.api.remove(this.props.id);
         this.props.router.navigate('/todos');

@@ -1,4 +1,4 @@
-import { Router } from '../core/router';
+import { Router } from '../router/router';
 import { TagBuilder } from '../core/builder';
 
 /**

@@ -2,6 +2,12 @@
 export type ComponentProps = Record<string, unknown>;
 
 /**
+ * Contenu injectable dans un slot : soit un élément DOM déjà construit, soit un composant
+ * enfant dont le cycle de vie sera pris en charge par le parent.
+ */
+export type SlotContent = HTMLElement | Component;
+
+/**
  * Classe de base d'un composant à cycle de vie.
  *
  * Cycle de vie :
@@ -94,6 +100,25 @@ export abstract class Component<P extends ComponentProps = ComponentProps> {
     /** Enregistre un composant enfant, détruit automatiquement quand le parent l'est. */
     protected addChild(child: Component): void {
         this.children.push(child);
+    }
+
+    /**
+     * Insère le contenu d'un slot dans `container`. Les composants enfants y sont montés
+     * (leur `onMount` est déclenché) et enregistrés, pour que `destroy()` les détruise en
+     * cascade — c'est ce qui évite les fuites mémoire lors d'un changement de page.
+     *
+     * @param container Élément parent recevant le contenu du slot.
+     * @param content Éléments DOM et/ou composants à insérer, dans l'ordre.
+     */
+    protected mountSlot(container: HTMLElement, content: readonly SlotContent[]): void {
+        for (const item of content) {
+            if (item instanceof Component) {
+                item.mount(container);
+                this.addChild(item);
+            } else {
+                container.appendChild(item);
+            }
+        }
     }
 
     /** Retourne l'élément DOM actuellement monté, ou `null` si le composant n'est pas monté. */

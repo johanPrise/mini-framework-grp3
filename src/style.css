@@ -436,3 +436,102 @@ input:focus-visible {
         transform: none;
     }
 }
+/* ---------- Card réutilisable ---------- */
+
+.card {
+    display: block;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 20px 22px;
+    margin-top: 28px;
+}
+
+.card__title {
+    margin: 0 0 14px;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    letter-spacing: 0.04em;
+}
+
+.card__footer {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line);
+}
+
+/* ---------- Modal réutilisable ---------- */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(10, 20, 30, 0.55);
+    z-index: 10;
+}
+
+.modal__dialog {
+    width: 100%;
+    max-width: 420px;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 24px;
+    box-shadow: 0 18px 40px rgba(10, 20, 30, 0.28);
+}
+
+.modal__title {
+    margin: 0 0 12px;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+}
+
+.modal__body {
+    color: var(--ink-soft);
+}
+
+.modal__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+/* ---------- Filtres de la liste de tâches ---------- */
+
+.todo-filters {
+    display: flex;
+    gap: 8px;
+    margin: 24px 0 18px;
+}
+
+.todo-filter {
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.todo-filter:hover,
+.todo-filter:focus-visible {
+    color: var(--copper);
+    border-color: var(--copper);
+}
+
+.todo-filter--active,
+.todo-filter--active:hover,
+.todo-filter--active:focus-visible {
+    color: var(--paper-raised);
+    background: var(--ink);
+    border-color: var(--ink);
+}
