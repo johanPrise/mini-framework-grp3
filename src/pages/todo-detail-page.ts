@@ -91,12 +91,15 @@ export class TodoDetailPage extends Component<TodoDetailPageProps> {
         return container.build();
     }
 
-    /** Bascule le statut "terminé" de la tâche puis recharge son détail. */
+   /** Bascule le statut "terminé" de la tâche puis recharge son détail. */
     private async handleToggle(todo: Todo): Promise<void> {
-        await this.props.api.update(todo.id, { done: !todo.done });
-        await this.load();
+        try {
+            await this.props.api.update(todo.id, { done: !todo.done });
+            await this.load();
+        } catch {
+            this.update({ error: 'Impossible de mettre à jour la tâche.' });
+        }
     }
-
     /**
      * Ouvre une {@link Modal} de confirmation. La modale ne se ferme pas d'elle-même : elle
      * remonte l'intention de l'utilisateur, et c'est la page qui décide de la détruire et de
@@ -123,7 +126,11 @@ export class TodoDetailPage extends Component<TodoDetailPageProps> {
 
     /** Supprime la tâche puis revient à la liste. */
     private async handleDelete(): Promise<void> {
-        await this.props.api.remove(this.props.id);
-        this.props.router.navigate('/todos');
+        try {
+            await this.props.api.remove(this.props.id);
+            this.props.router.navigate('/todos');
+        } catch {
+            this.update({ error: 'Impossible de supprimer la tâche.' });
+        }
     }
 }

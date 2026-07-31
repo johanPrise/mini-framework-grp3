@@ -232,16 +232,23 @@ export class TodoListPage extends Component<TodoListPageProps> {
             removeButton,
         ];
     }
-
-    /** Bascule le statut "terminé" d'une tâche. */
+/** Bascule le statut "terminé" d'une tâche. */
     private async handleToggle(todo: Todo): Promise<void> {
-        await this.props.api.update(todo.id, { done: !todo.done });
-        await this.loadTodos();
+        try {
+            await this.props.api.update(todo.id, { done: !todo.done });
+            await this.loadTodos();
+        } catch {
+            this.update({ error: 'Impossible de mettre à jour la tâche.' });
+        }
     }
 
     /** Supprime une tâche puis recharge la liste. */
     private async handleDelete(id: string): Promise<void> {
-        await this.props.api.remove(id);
-        await this.loadTodos();
+        try {
+            await this.props.api.remove(id);
+            await this.loadTodos();
+        } catch {
+            this.update({ error: 'Impossible de supprimer la tâche.' });
+        }
     }
 }
