@@ -11,6 +11,7 @@
     "mock-api": "json-server --watch db.json --port 3001"
   },
   "devDependencies": {
+    "fake-indexeddb": "^6.2.5",
     "jsdom": "^29.1.1",
     "json-server": "^0.17.4",
     "typescript": "~6.0.2",
